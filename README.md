@@ -39,6 +39,28 @@ git push → GitHub Actions: lint → test → build → Trivy → push в GHCR
 - Python 3.10+ и `make`-подобный терминал;
 - jfrog CLI — настроен ещё в artifactory-lab (`jf c show`).
 
+## Оценка
+
+leson 2:
+
+1 и 2 - 2 балла
+
+3 - 4
+
+4 - 5
+
+5 - 6
+
+6 - 7
+
+7 - 8
+
+8 - 9
+
+leson 1 и leson 2 выаолнены полностью - 10
+
+й
+
 ## Про Jenkins
 
 В пайплайне используем GitHub Actions. Аналог того же пайплайна
