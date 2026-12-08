@@ -41,7 +41,7 @@ git push → GitHub Actions: lint → test → build → Trivy → push в GHCR
 
 ## Оценка
 
-leson 2:
+lesson 2:
 
 1 и 2 - 2 балла
 
@@ -57,7 +57,7 @@ leson 2:
 
 8 - 9
 
-leson 1 и leson 2 выаолнены полностью - 10
+lesson 1 и lesson 2 выполнены полностью - 10
 
 ## Про Jenkins
 
