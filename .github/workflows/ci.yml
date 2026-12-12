@@ -3,6 +3,7 @@ name: ci
 on:
   push:
     branches: [main]
+    tags: ["v*"]
 permissions:
   contents: read
   packages: write
@@ -34,23 +35,40 @@ jobs:
 
       - uses: docker/setup-buildx-action@v3
 
+      - name: Docker meta
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/blackawhite8/pipeline-lab
+          tags: |
+            type=sha
+            type=semver,pattern={{version}}
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: App version
+        id: appver
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            echo "value=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build image
         uses: docker/build-push-action@v6
         with:
           context: app
           load: true
           push: false
-          build-args: APP_VERSION=${{ github.sha }}
-          tags: |
-            ghcr.io/blackawhite8/pipeline-lab:${{ github.sha }}
-            ghcr.io/blackawhite8/pipeline-lab:latest
+          build-args: APP_VERSION=${{ steps.appver.outputs.value }}
+          tags: ${{ steps.meta.outputs.tags }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       - name: Scan image with Trivy
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: ghcr.io/blackawhite8/pipeline-lab:${{ github.sha }}
+          image-ref: ${{ fromJSON(steps.meta.outputs.json).tags[0] }}
           severity: CRITICAL
           exit-code: "1"
 
@@ -63,5 +81,7 @@ jobs:
 
       - name: Push image
         run: |
-          docker push ghcr.io/blackawhite8/pipeline-lab:${{ github.sha }}
-          docker push ghcr.io/blackawhite8/pipeline-lab:latest
+          echo "${{ steps.meta.outputs.tags }}" | while IFS= read -r tag; do
+            [ -n "$tag" ] || continue
+            docker push "$tag"
+          done
