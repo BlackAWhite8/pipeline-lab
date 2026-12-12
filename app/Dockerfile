@@ -5,16 +5,25 @@ FROM python:3.14-slim
 WORKDIR /app
 
 COPY requirements.txt .
-# Базовый образ приносит уязвимые копии, в том числе внутри ensurepip:
-# setuptools 70.3.0 (CVE-2025-47273) → 78.1.1
-# jaraco.context 5.3.0 (CVE-2026-23949) → 6.1.0
+# Старые копии лежат в образе отдельно от pip: колеса ensurepip и
+# setuptools/_vendor. setuptools 78.1.1 чинит CVE-2025-47273, но внутри
+# него всё ещё jaraco.context 5.3.0. В 81.0.0 вендор уже 6.1.0.
 # wheel 0.45.1 (CVE-2026-24049) → 0.46.2
-RUN pip install --no-cache-dir -r requirements.txt \
-    && pip install --no-cache-dir \
-        "setuptools==78.1.1" \
+RUN set -eux; \
+    pip install --no-cache-dir -r requirements.txt; \
+    rm -rf /usr/local/lib/python*/ensurepip/_bundled; \
+    rm -rf /usr/local/lib/python*/site-packages/setuptools \
+           /usr/local/lib/python*/site-packages/setuptools-*.dist-info \
+           /usr/local/lib/python*/site-packages/pkg_resources \
+           /usr/local/lib/python*/site-packages/_distutils_hack \
+           /usr/local/lib/python*/site-packages/wheel \
+           /usr/local/lib/python*/site-packages/wheel-*.dist-info \
+           /usr/local/lib/python*/site-packages/jaraco \
+           /usr/local/lib/python*/site-packages/jaraco*.dist-info; \
+    pip install --no-cache-dir \
+        "setuptools==81.0.0" \
         "jaraco.context==6.1.0" \
-        "wheel==0.46.2" \
-    && find /usr/local/lib -path '*/ensurepip/_bundled/*.whl' -delete
+        "wheel==0.46.2"
 
 COPY . .
 
