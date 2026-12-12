@@ -11,9 +11,6 @@ permissions:
   contents: read
   packages: write
 
-env:
-  IMAGE: ghcr.io/${{ github.repository_owner }}/DEMO-APP
-
 jobs:
   lint-test:
     runs-on: ubuntu-latest
@@ -32,7 +29,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build image
-        run: docker build --build-arg APP_VERSION=${{ github.sha }} -t $IMAGE:${{ github.sha }} app
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/demo-app"
+          echo "IMAGE=${IMAGE}" >> "$GITHUB_ENV"
+          docker build --build-arg APP_VERSION=${{ github.sha }} -t "${IMAGE}:${{ github.sha }}" app
       - name: Scan image with Trivy
         uses: aquasecurity/trivy-action@v0.36.0
         with:
