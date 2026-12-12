@@ -5,9 +5,16 @@ FROM python:3.14-slim
 WORKDIR /app
 
 COPY requirements.txt .
-# CVE-2025-47273: в базовом образе setuptools 70.3.0, исправление — 78.1.1
+# Базовый образ приносит уязвимые копии, в том числе внутри ensurepip:
+# setuptools 70.3.0 (CVE-2025-47273) → 78.1.1
+# jaraco.context 5.3.0 (CVE-2026-23949) → 6.1.0
+# wheel 0.45.1 (CVE-2026-24049) → 0.46.2
 RUN pip install --no-cache-dir -r requirements.txt \
-    && pip install --no-cache-dir "setuptools==78.1.1"
+    && pip install --no-cache-dir \
+        "setuptools==78.1.1" \
+        "jaraco.context==6.1.0" \
+        "wheel==0.46.2" \
+    && find /usr/local/lib -path '*/ensurepip/_bundled/*.whl' -delete
 
 COPY . .
 
