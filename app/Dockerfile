@@ -5,7 +5,9 @@ FROM python:3.14-slim
 WORKDIR /app
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# CVE-2025-47273: в базовом образе setuptools 70.3.0, исправление — 78.1.1
+RUN pip install --no-cache-dir -r requirements.txt \
+    && pip install --no-cache-dir "setuptools==78.1.1"
 
 COPY . .
 
