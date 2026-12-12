@@ -14,6 +14,6 @@ def index():
 
 @app.get("/health")
 def health():
-    return jsonify(status="error"), 500
+    return jsonify(status="ok")
 
 #мелкое изменение для task1 lesson2
